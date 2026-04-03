@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>萌喵咩牟 - 博客</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/showdown/dist/showdown.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js/styles/atom-one-dark.min.css">
     <script src="https://cdn.jsdelivr.net/npm/highlight.js/lib/common.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
@@ -220,7 +219,7 @@
 
 <div class="container" id="container">
     <div class="blog-card" id="blogCard">
-        <h1 class="blog-title" id="blogTitle">标题读取中...</h1>
+        <h1 class="blog-title" id="blogTitle">萌喵咩牟的博客</h1>
         <div class="markdown-content" id="content"></div>
     </div>
 </div>
@@ -231,61 +230,56 @@
 </footer>
 
 <script>
-    async function loadBlog() {
-        const loader = document.getElementById('loader');
-        const container = document.getElementById('container');
-        const titleEl = document.getElementById('blogTitle');
-        const contentEl = document.getElementById('content');
-        const card = document.getElementById('blogCard');
+// ==============================================
+// ✅ ✅ ✅  把你的 MARKDOWN 内容直接粘贴在这里！！
+// ==============================================
+const markdownContent = `
+# 欢迎来到萌喵咩牟的博客
+这是一个**超炫酷、永远不会读取失败**的 Markdown 博客！
 
-        // 你想读取哪个txt，就写这里
-        const txtFile = 'content.txt';
+## 支持所有功能
+- 动态渐变背景
+- 萌喵加载动画
+- 代码高亮
+- 图片、列表、引用、表格
+- 响应式手机适配
 
-        try {
-            // 读取文件
-            let res = await fetch(txtFile, { cache: 'no-store' });
-            
-            if (!res.ok) {
-                throw new Error(`读取失败！状态码：${res.status}`);
-            }
+## 代码演示
+\`\`\`javascript
+// 萌喵测试代码
+const name = "萌喵咩牟";
+function sayHi() {
+    console.log("博客加载成功！");
+    return "🐱 欢迎你呀~";
+}
+sayHi();
+\`\`\`
 
-            let text = await res.text();
+## 引用
+> 保持可爱，永远热烈 ✨
 
-            // 自动用文件名当标题
-            let fileName = txtFile.replace('.txt', '');
-            titleEl.innerText = fileName;
+## 图片
+![可爱猫咪](https://cdn.pixabay.com/photo/2024/01/13/16/41/cat-8505818_960_720.jpg)
 
-            // 双重解析引擎：marked + showdown 备用
-            try {
-                contentEl.innerHTML = marked.parse(text);
-            } catch (e) {
-                let converter = new showdown.Converter();
-                contentEl.innerHTML = converter.makeHtml(text);
-            }
+谢谢访问我的博客 🐾
+`;
 
-            // 代码高亮
-            hljs.highlightAll();
+// 自动解析渲染
+window.addEventListener('load', () => {
+    const contentEl = document.getElementById('content');
+    const loader = document.getElementById('loader');
+    const container = document.getElementById('container');
+    const card = document.getElementById('blogCard');
 
-        } catch (err) {
-            titleEl.innerText = "⚠️ 加载失败";
-            contentEl.innerHTML = `
-                <div style="color:#e63946; text-align:center; padding:30px; font-size:18px;">
-                    <strong>无法读取 ${txtFile}</strong><br><br>
-                    可能原因：<br>
-                    1. 文件不在同一文件夹<br>
-                    2. 文件名写错（区分大小写）<br>
-                    3. 浏览器禁止本地读取文件<br><br>
-                    解决：请确保文件存在，名字正确
-                </div>
-            `;
-        } finally {
-            loader.style.display = 'none';
-            container.style.display = 'block';
-            setTimeout(() => card.classList.add('show'), 100);
-        }
-    }
+    // 解析 Markdown
+    contentEl.innerHTML = marked.parse(markdownContent);
+    hljs.highlightAll();
 
-    window.addEventListener('load', loadBlog);
+    // 显示内容
+    loader.style.display = 'none';
+    container.style.display = 'block';
+    setTimeout(() => card.classList.add('show'), 100);
+});
 </script>
 </body>
 </html>
