@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加载中 - 萌喵咩牟</title>
+    <!-- 引入Markdown解析库 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- 引入代码高亮库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js/styles/atom-one-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js/lib/common.min.js"></script>
+    <!-- 图标库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 渐变背景 + 动画 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 加载动画 */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cat-loader {
+            width: 80px;
+            height: 80px;
+            background: url('https://cdn-icons-png.flaticon.com/512/105/105685.png') no-repeat center;
+            background-size: contain;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0px) rotate(0deg); }
+            to { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .loader-text {
+            font-size: 18px;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: none; /* 初始隐藏，加载完成显示 */
+        }
+
+        /* 博客卡片 */
+        .blog-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+
+        .blog-card.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* 博客标题 */
+        .blog-title {
+            text-align: center;
+            font-size: 42px;
+            color: #ff6b9d;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .blog-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b9d, #a6c1ee);
+            border-radius: 2px;
+        }
+
+        /* Markdown内容样式 */
+        .markdown-content {
+            font-size: 17px;
+            color: #444;
+        }
+
+        .markdown-content h1, .markdown-content h2 {
+            color: #ff6b9d;
+            margin: 25px 0 15px;
+            border-left: 5px solid #a6c1ee;
+            padding-left: 15px;
+        }
+
+        .markdown-content h3 {
+            color: #7f7fd5;
+            margin: 20px 0 10px;
+        }
+
+        .markdown-content p {
+            margin-bottom: 15px;
+        }
+
+        .markdown-content a {
+            color: #ff6b9d;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .markdown-content a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #e63946;
+        }
+
+        .markdown-content pre {
+            background: #282c34;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .markdown-content blockquote {
+            border-left: 5px solid #ff6b9d;
+            padding: 15px 20px;
+            background: rgba(255, 107, 157, 0.1);
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .markdown-content img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .markdown-content ul, .markdown-content ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        .markdown-content li {
+            margin-bottom: 8px;
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: white;
+            font-size: 16px;
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px 15px 0 0;
+        }
+
+        .footer-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd1dc;
+            margin-bottom: 10px;
+        }
+
+        .footer-icon {
+            margin: 0 5px;
+            color: #ffd1dc;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .blog-title {
+                font-size: 32px;
+            }
+            .blog-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="cat-loader"></div>
+        <div class="loader-text">萌喵正在加载博客内容...</div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="container" id="container">
+        <div class="blog-card" id="blogCard">
+            <h1 class="blog-title" id="blogTitle">标题加载中...</h1>
+            <div class="markdown-content" id="content"></div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-name">🐾 萌喵咩牟 🐾</div>
+        <p>© 2026  All rights reserved. <i class="fa fa-heart footer-icon"></i></p>
+    </footer>
+
+    <script>
+        // 初始化代码高亮
+        hljs.highlightAll();
+
+        // 页面加载完成后读取TXT文件
+        window.addEventListener('load', async () => {
+            const loader = document.getElementById('loader');
+            const container = document.getElementById('container');
+            const blogTitle = document.getElementById('blogTitle');
+            const contentDiv = document.getElementById('content');
+            const blogCard = document.getElementById('blogCard');
+
+            try {
+                // 读取TXT文件（请将你的markdown内容写入content.txt）
+                const response = await fetch('content.txt');
+                if (!response.ok) throw new Error('文件读取失败！');
+                
+                const markdownText = await response.text();
+                
+                // 自动解析Markdown为HTML
+                const htmlContent = marked.parse(markdownText);
+                contentDiv.innerHTML = htmlContent;
+                
+                // 自动设置标题为TXT文件名
+                blogTitle.textContent = 'content'; // 这里对应你的txt文件名
+
+                // 重新高亮代码块
+                hljs.highlightAll();
+
+            } catch (error) {
+                contentDiv.innerHTML = `<p style="color:red; text-align:center;">${error.message}<br>请确保项目根目录存在 content.txt 文件</p>`;
+                blogTitle.textContent = '加载失败';
+            } finally {
+                // 隐藏加载动画，显示内容
+                loader.style.display = 'none';
+                container.style.display = 'block';
+                // 触发卡片动画
+                setTimeout(() => {
+                    blogCard.classList.add('show');
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
